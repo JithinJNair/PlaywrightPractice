@@ -12,11 +12,13 @@ test("Browser Operations", async({page})=>{
     await page.goto("https://www.saucedemo.com");
     await expect(page).toHaveTitle("Swag Labs");
 
+    // Identify locators 
     let userLoc = page.getByLabel("Username");
     let passwordLoc = page.getByLabel("Password");
     let buttonLoc = page.getByRole("button",{name:"Login"});
     let itemLoc = page.getByText("Sauce Labs Backpack");
 
+    // login
     await userLoc.fill("standard_user");
     await passwordLoc.fill("secret_sauce");
 
@@ -26,10 +28,11 @@ test("Browser Operations", async({page})=>{
     await expect(itemLoc).toBeVisible();
     await itemLoc.click();
 
+    // Forward
     await page.goForward();
     await expect(page).toHaveURL("https://www.saucedemo.com/inventory-item.html?id=4");
 
-    
+    // Backword
     await page.goBack();
     await expect(page).toHaveURL("https://www.saucedemo.com/inventory.html");
 

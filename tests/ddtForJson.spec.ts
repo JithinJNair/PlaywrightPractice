@@ -70,7 +70,8 @@ test.describe.only("validandinvaliddata", () => {
             await page.goto(Url)
             await page.locator("#user-name").fill(Username)
             await page.locator("#password").fill(Password)
-            // ... remaining lines cut off at bottom/right of screen
+            await page.locator("#login-button").click()
+            await expect(page).toHaveURL(Assertion)
         })
     }
 })

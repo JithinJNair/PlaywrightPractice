@@ -2351,6 +2351,181 @@ test.only("waitforevent", async ({page}) => {
 })
 ```
 
+## DDT
+```typescript
+import { expect, test } from "@playwright/test"
+import data from "../testdata/data.json"
+import multipledata from "../testdata/multipleData.json"
+import validAndInvalid from "../testdata/validAndInvalid.json";
+
+// test("singledatadata", () => {
+//     console.log(data.url)
+//     console.log(data.username)
+//     console.log(data.password)
+//     console.log(data.assertion)
+// })
+
+// test("saucelabloginwithsinglesetofdata", async ({ page }) => {
+//     let Url = data.url
+//     let Username = data.username
+//     let Password = data.password
+//     let Assertion = data.assertion
+//     await page.goto(Url)
+//     await page.locator("#user-name").fill(Username)
+//     await page.locator("#password").fill(Password)
+//     await page.locator("#login-button").click()
+//     await expect(page).toHaveURL(Assertion)
+//     await page.waitForTimeout(3000);
+// })
+
+// for(const d of multipledata){
+//  test(`multiple data:${d.id}`,()=>{
+//     console.log(d.id);
+//     console.log(d.url);
+//     console.log(d.username);
+//     console.log(d.password);
+//  })
+// }
+// for(const d of multipledata){
+// test.only(`saucelabloginwithmultipledata${d.id}`, async ({ page }) => {
+//     let Url = d.url
+//     let Username = d.username
+//     let Password = d.password
+//     let Assertion = d.assertion
+//     await page.goto(Url)
+//     await page.locator("#user-name").fill(Username)
+//     await page.locator("#password").fill(Password)
+//     await page.locator("#login-button").click()
+//     await expect(page).toHaveURL(Assertion)
+//     await page.waitForTimeout(3000);
+// })
+// }
+
+test.describe.only("validandinvaliddata", () => {
+    for (const d of validAndInvalid.valid) {
+        test.only(`saucelabloginwithvalid ${d.id}`, async ({ page }) => {
+            let Url = d.url
+            let Username = d.username
+            let Password = d.password
+            let Assertion = d.assertion
+            await page.goto(Url)
+            await page.locator("#user-name").fill(Username)
+            await page.locator("#password").fill(Password)
+            await page.locator("#login-button").click()
+            await expect(page).toHaveURL(Assertion)
+        })
+    }
+
+    for (const d of validAndInvalid.invalid) {
+        test.only(`saucelabloginwithinvalid ${d.id}`, async ({ page }) => {
+            let Url = d.url
+            let Username = d.username
+            let Password = d.password
+            let Assertion = d.assertion
+            await page.goto(Url)
+            await page.locator("#user-name").fill(Username)
+            await page.locator("#password").fill(Password)
+            await page.locator("#login-button").click()
+            await expect(page).toHaveURL(Assertion)
+        })
+    }
+})
+```
+
+
+### ddt- Excel
+- VS Code-add extension excel viewer
+- npm install exceljs
+
+#### Read Excel
+- ​1. create blank work
+- ​2. load that file into blank workbook
+- ​3. get the control of sheet
+​- 4. get row, get the cell
+- ​5. read the data
+
+```typescript
+import { expect, test } from "@playwright/test"
+import excel from "exceljs"
+import path from "path"
+
+test.skip("singledata", async () => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("singledata")
+
+    //book.getWorksheet("singledata") has the return type Worksheet | undefined in exceljs. 
+    // Because strictNullChecks is enabled in most TypeScript setups, 
+    // TypeScript refuses to let you call .getRow(2) directly on sheet unless you handle undefined or use !.
+    let url = sheet!.getRow(2).getCell(1).toString()
+    let username = sheet!.getRow(2).getCell(2).toString()
+    let password = sheet!.getRow(2).getCell(3).toString()
+    console.log(url)
+    console.log(username)
+    console.log(password)
+})
+
+test.skip("singledatawithlogin", async ({ page }) => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("singledata")
+    let url = sheet!.getRow(2).getCell(1).toString()
+    let username = sheet!.getRow(2).getCell(2).toString()
+    let password = sheet!.getRow(2).getCell(3).toString()
+    await page.goto(url)
+    await page.locator("#user-name").fill(username)
+    await page.locator("#password").fill(password)
+    await page.locator("#login-button").click()
+})
+
+const totalrow = 4
+// for (let row = 2; row <= totalrow; row++)
+// {
+//     test(`mutipledata ${row}`, async ({ page }) => {
+//         let book = new excel.Workbook()
+//         await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+//         let sheet = book.getWorksheet("multipledata")
+//         let url = sheet!.getRow(row).getCell(1).toString()
+//         let username = sheet!.getRow(row).getCell(2).toString()
+//         let password = sheet!.getRow(row).getCell(3).toString()
+//         console.log(url)
+//         console.log(username)
+//         console.log(password)
+//     })
+// }
+
+for (let row = 2; row < totalrow; row++)
+{
+    test(`mutipledata with login${row}`, async ({ page }) => {
+        let book = new excel.Workbook()
+        await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+        let sheet = book.getWorksheet("multipledata")
+        let url = sheet!.getRow(row).getCell(1).toString()
+        let username = sheet!.getRow(row).getCell(2).toString()
+        let password = sheet!.getRow(row).getCell(3).toString()
+        await page.goto(url)
+        await page.locator("#user-name").fill(username)
+        await page.locator("#password").fill(password)
+        await page.locator("#login-button").click()
+        await expect(page).toHaveURL("https://www.saucedemo.com/inventory.html");
+    })
+}
+
+test("write data", async () => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("sheet1")
+    if (!sheet)
+    {
+        sheet = book.addWorksheet("sheet1")
+    }
+    sheet!.getRow(1).getCell(1).value = "playwright"
+    await book.xlsx.writeFile(path.join(__dirname, "../testdata/data.xlsx"))
+})
+```
+### Write to Excel
+
+
 
 
 

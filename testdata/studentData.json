@@ -1,0 +1,14 @@
+{
+  "firstName": "Virat",
+  "lastName": "Kohli",
+  "email": "virat.kohli@example.com",
+  "gender": "Male",
+  "mobile": "9876543210",
+  "dateOfBirth": "05 Nov 1988",
+  "subjects": ["Maths", "English"],
+  "hobbies": "Sports",
+  "picture": "D:/PlaywrightCourse/testdata/mytextfile.txt",
+  "currentAddress": "123 Cricket Lane, New Delhi",
+  "state": "Haryana",
+  "city": "Panipat"
+}
