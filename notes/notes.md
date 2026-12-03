@@ -2524,9 +2524,275 @@ test("write data", async () => {
 })
 ```
 ### Write to Excel
+```typescript
+test("write data", async () => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("sheet1")
+    if (!sheet)
+    {
+        sheet = book.addWorksheet("sheet1")
+    }
+    sheet!.getRow(1).getCell(1).value = "playwright"
+    await book.xlsx.writeFile(path.join(__dirname, "../testdata/data.xlsx"))
+})
 
+test.only("write data back to excel from application", async ({ page }) => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("sheet2")
+    if (!sheet)
+    {
+        sheet = book.addWorksheet("sheet2")
+    }
+    await page.goto("https://www.amazon.in/")
+    await expect(page.getByRole('button',{ name:'Continue shopping'})).toBeVisible();
+    await page.getByRole('button',{ name:'Continue shopping'}).click();
+    await page.locator("#twotabsearchtextbox").fill("books")
+    await page.locator("//div[@role='row']").first().waitFor()
+    let data = await page.locator("//div[@role='row']").allTextContents()
 
+    for (let i = 0; i <= data.length; i++)
+    {
+        sheet!.getRow(i + 1).getCell(1).value = data[i]
+    }
+    await book.xlsx.writeFile(path.join(__dirname, "../testdata/data.xlsx"))
+})
+```
+## Page Object Model
+- A design pattern ,used to organize and manage the code.
+- Creates a class for each page and stores locators/Webelements in it.
+- Then we call these WebElements into the script.This helps in avoiding hardcoding the elements in scripts.
+- Pom- makes Modification eazy, help avoiding Hardcoding, Reusability,Framework maintenance and orgaizing is eazy.
 
+```json
+//data.json
+{
+  "url": "https://www.saucedemo.com/",
+  "username": "standard_user",
+  "password": "secret_sauce",
+  "assertion": "https://www.saucedemo.com/inventory.html"
+}
+```
+```typescript
+//loginPage.ts
+import { Page, Locator } from "@playwright/test"
+class LoginPage {
+    page: Page;
+    username: Locator;
+    password: Locator;
+    loginbutton: Locator;
+
+    constructor(page: Page) {
+        this.page = page
+        this.username = page.locator("#user-name")
+        this.password = page.locator("#password")
+        this.loginbutton = page.locator("#login-button")
+    }
+
+    async loginmethod(url: string, username: string, password: string) {
+        await this.page.goto(url)
+        await this.username.fill(username)
+        await this.password.fill(password)
+        await this.loginbutton.click()
+    }
+}
+
+export default LoginPage
+```
+```typescript
+//loginTest.spec.ts
+import { expect, test } from "@playwright/test"
+import LoginPage from "../pages/loginPage"
+import data from "../testdata/data.json"
+
+test("login+pom", async ({ page }) => {
+    let lp = new LoginPage(page);
+    await page.goto("https://www.saucedemo.com/")
+    await lp.username.fill("standard_user")
+    await lp.password.fill("secret_sauce")
+    await lp.loginbutton.click()
+})
+
+test("login+pom+ddt", async ({ page }) => {
+    let lp = new LoginPage(page);
+    await page.goto(data.url)
+    await lp.username.fill(data.username)
+    await lp.password.fill(data.password)
+    await lp.loginbutton.click()
+})
+
+test("login+pommethod+ddt", async ({ page }) => {
+    let lp = new LoginPage(page);
+    await lp.loginmethod(data.url, data.username, data.password)
+})
+```
+## POM+DDT for Registration Page
+```json
+{
+  "url":"https://demoqa.com/automation-practice-form",
+  "firstName": "Virat",
+  "lastName": "Kohli",
+  "email": "virat.kohli@example.com",
+  "gender": "Female",
+  "mobile": "9876543210",
+  "dateOfBirth": "05 Nov 1988",
+  "subjects": ["Maths", "English"],
+  "hobbies": ["Sports","Reading"],
+  "picture": "D:/PlaywrightCourse/testdata/mytextfile.txt",
+  "currentAddress": "xyz, New Delhi",
+  "state": "Haryana",
+  "city": "Panipat"
+}
+```
+```typescript
+import { Page, Locator, expect } from "@playwright/test";
+
+class RegistrationPage2 {
+    page: Page;
+    firstNameInput: Locator;
+    lastNameInput: Locator;
+    emailInput: Locator;
+    mobileInput: Locator;
+    dateOfBirthInput: Locator;
+    subjectsInput: Locator;
+    uploadPictureInput: Locator;
+    currentAddressInput: Locator;
+    stateDropdown: Locator;
+    cityDropdown: Locator;
+    submitButton: Locator;
+    modalContent: Locator;
+    modalTitle: Locator;
+
+    constructor(page: Page) {
+        this.page = page;
+        this.firstNameInput = page.getByRole("textbox", { name: "First Name" });
+        this.lastNameInput = page.getByRole("textbox", { name: "Last Name" });
+        this.emailInput = page.getByPlaceholder("name@example.com");
+        this.mobileInput = page.getByPlaceholder("Mobile Number");
+        this.dateOfBirthInput = page.locator("#dateOfBirthInput");
+        this.subjectsInput = page.locator("#subjectsInput");
+        this.uploadPictureInput = page.locator("#uploadPicture");
+        this.currentAddressInput = page.getByPlaceholder("Current Address");
+        this.stateDropdown = page.locator("#state");
+        this.cityDropdown = page.locator("#city");
+        this.submitButton = page.getByRole("button", { name: "Submit" });
+        this.modalContent = page.locator(".modal-content");
+        this.modalTitle = page.locator("#example-modal-sizes-title-lg");
+    }
+
+    async launchUrl(url: string) {
+        await this.page.goto(url);
+    }
+
+    async enterDetails(firstName: string, lastName: string, email: string) {
+        await expect(this.firstNameInput).toBeVisible();
+        await this.firstNameInput.fill(firstName);
+
+        await expect(this.lastNameInput).toBeVisible();
+        await this.lastNameInput.fill(lastName);
+
+        await expect(this.emailInput).toBeVisible();
+        await this.emailInput.fill(email);
+    }
+
+    async selectGender(gender: string) {
+        const genderLoc = this.page.getByText(gender, { exact: true });
+        await expect(genderLoc).toBeVisible();
+        await genderLoc.click();
+    }
+
+    async enterPhoneNumber(mobile: string) {
+        await expect(this.mobileInput).toBeVisible();
+        await this.mobileInput.fill(mobile);
+    }
+
+    async enterDateOfBirth(dateOfBirth: string) {
+        await this.dateOfBirthInput.fill(dateOfBirth);
+        await this.page.keyboard.press("Enter");
+    }
+
+    async selectSubjects(subjects: string[]) {
+        for (const subject of subjects) {
+            await expect(this.subjectsInput).toBeVisible();
+            await this.subjectsInput.fill(subject);
+            await this.page.keyboard.press("Enter");
+        }
+    }
+
+    //   async selectHobby(hobbies: string) {
+    //     const hobbyBox = this.page.getByRole("checkbox", { name: hobbies });
+    //     await expect(hobbyBox).toBeVisible();
+    //     await hobbyBox.click();
+    //   }
+
+    async selectHobbies(hobbies: string[]) {
+        for (const hobby of hobbies) {
+            const hobbyBox = this.page.getByRole("checkbox", { name: `${hobby}` });
+            await expect(hobbyBox).toBeVisible();
+            await hobbyBox.click();
+        }
+    }
+
+    async uploadProfilePicture(picture: string) {
+        await this.uploadPictureInput.setInputFiles(picture);
+        await expect(this.uploadPictureInput).toHaveValue(/mytextfile\.txt$/);
+    }
+
+    async enterCurrentAddress(currentAddress: string) {
+        await this.currentAddressInput.fill(currentAddress);
+    }
+
+    async selectState(state: string) {
+        await this.stateDropdown.click();
+        await this.page.getByText(state, { exact: true }).click();
+    }
+
+    async selectCity(city: string) {
+        await this.cityDropdown.click();
+        await this.page.getByText(city, { exact: true }).click();
+    }
+
+    async submitAndValidate() {
+        await expect(this.submitButton).toBeVisible();
+        await this.submitButton.click();
+
+        await expect(this.modalContent).toBeVisible();
+        await expect(this.modalTitle).toContainText("Thanks for submitting the form");
+    }
+}
+
+export default RegistrationPage2;
+```
+```typescript
+import { test } from "@playwright/test";
+import data from "../testdata/studentData2.json";
+import RegistrationPage2 from "../pages/registrationPage2";
+
+test.use({
+  headless: false,
+  launchOptions: {
+    slowMo: 1000,
+  },
+});
+
+test(`Student Registration - ${data.firstName} ${data.lastName}`, async ({ page }) => {
+  const regPage = new RegistrationPage2(page);
+
+  await regPage.launchUrl(data.url);
+  await regPage.enterDetails(data.firstName, data.lastName, data.email);
+  await regPage.selectGender(data.gender);
+  await regPage.enterPhoneNumber(data.mobile);
+  await regPage.enterDateOfBirth(data.dateOfBirth);
+  await regPage.selectSubjects(data.subjects);
+  await regPage.selectHobbies(data.hobbies);
+  await regPage.uploadProfilePicture(data.picture);
+  await regPage.enterCurrentAddress(data.currentAddress);
+  await regPage.selectState(data.state);
+  await regPage.selectCity(data.city);
+  await regPage.submitAndValidate();
+});
+```
 
 
 

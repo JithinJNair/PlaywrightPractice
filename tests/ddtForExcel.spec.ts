@@ -64,7 +64,7 @@ const totalrow = 4
 //     })
 // }
 
-test("write data", async () => {
+test.skip("write data", async () => {
     let book = new excel.Workbook()
     await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
     let sheet = book.getWorksheet("sheet1")
@@ -76,3 +76,24 @@ test("write data", async () => {
     await book.xlsx.writeFile(path.join(__dirname, "../testdata/data.xlsx"))
 })
 
+test.only("write data back to excel from application", async ({ page }) => {
+    let book = new excel.Workbook()
+    await book.xlsx.readFile(path.join(__dirname, "../testdata/data.xlsx"))
+    let sheet = book.getWorksheet("sheet2")
+    if (!sheet)
+    {
+        sheet = book.addWorksheet("sheet2")
+    }
+    await page.goto("https://www.amazon.in/")
+    await expect(page.getByRole('button',{ name:'Continue shopping'})).toBeVisible();
+    await page.getByRole('button',{ name:'Continue shopping'}).click();
+    await page.locator("#twotabsearchtextbox").fill("books")
+    await page.locator("//div[@role='row']").first().waitFor()
+    let data = await page.locator("//div[@role='row']").allTextContents()
+
+    for (let i = 0; i <= data.length; i++)
+    {
+        sheet!.getRow(i + 1).getCell(1).value = data[i]
+    }
+    await book.xlsx.writeFile(path.join(__dirname, "../testdata/data.xlsx"))
+})
