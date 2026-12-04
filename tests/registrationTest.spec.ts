@@ -9,9 +9,8 @@ test.use({
   },
 });
 
-  test(`Student Registration - ${data.firstName} ${data.lastName}`, async ({ page }) => {
+test(`Student Registration - ${data.firstName} ${data.lastName}`, async ({ page }) => {
     const regPage = new RegistrationPage(page);
-
     await regPage.submitStudentForm(
       data.url,
       data.firstName,

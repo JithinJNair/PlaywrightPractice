@@ -2793,6 +2793,571 @@ test(`Student Registration - ${data.firstName} ${data.lastName}`, async ({ page 
   await regPage.submitAndValidate();
 });
 ```
+## Hooks
+- Special functions that executes automatically.
+- Its provided by test runner.
+- It hels use to write and perform Teardown and Setup action around  testcase.
+- Setup Code- launching url/Connect to DB/Login/add cookies.
+- TearDown Code- close context/close DB Connectivity/Close Page/Logout/Clear Cookies...
+- Differrent Hooks are :beforeall,afterall,beforeeach,aftereach
+
+### beforeall
+
+
+
+
+
+
+# Playwright Hooks
+
+## 1. What are Hooks in Playwright?
+
+Hooks are special functions provided by Playwright Test that allow us to execute code at specific stages of test execution.
+
+They help us perform common setup and cleanup operations without repeating the same code in every test case.
+
+For example:
+
+- Opening a browser page before executing tests.
+- Logging in before running test cases.
+- Initializing test data.
+- Closing resources after test execution.
+- Taking screenshots after test failures.
+
+### Why do we use Hooks?
+
+1. To avoid code duplication.
+2. To perform common setup and teardown operations.
+3. To maintain clean and reusable test scripts.
+4. To manage test execution efficiently.
+5. To execute specific logic before or after tests.
+
+---
+
+## 2. Types of Hooks in Playwright
+
+Playwright provides four main hooks:
+
+| Hook                | Purpose                                                          |
+| ------------------- | ---------------------------------------------------------------- |
+| `test.beforeAll()`  | Executes once before all tests in a describe block or test file. |
+| `test.beforeEach()` | Executes before every test case.                                 |
+| `test.afterEach()`  | Executes after every test case.                                  |
+| `test.afterAll()`   | Executes once after all tests in a describe block or test file.  |
+
+---
+
+## 3. beforeAll() Hook
+`test.beforeAll()` executes only once before all test cases in its scope.
+```typescript
+test.beforeAll(async () => {
+    // Code to execute before all tests
+});
+```
+
+### Example
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.beforeAll(async () => {
+    console.log('Executing beforeAll hook');
+});
+
+test('Test Case 1', async ({ page }) => {
+    console.log('Executing Test Case 1');
+});
+
+test('Test Case 2', async ({ page }) => {
+    console.log('Executing Test Case 2');
+});
+
+test('Test Case 3', async ({ page }) => {
+    console.log('Executing Test Case 3');
+});
+```
+
+### Output
+```
+Executing beforeAll hook
+Executing Test Case 1
+Executing Test Case 2
+Executing Test Case 3
+```
+
+### Important Points
+
+- Executes only once per worker for its scope.
+- Runs before the test cases start.
+- Commonly used for shared setup operations.
+- Can be used to create test data or initialize resources.
+- If a `beforeAll` hook fails, the tests in its scope will not run normally.
+
+**Note:** By default, Playwright runs tests in parallel across workers. Therefore, `beforeAll` may execute separately in different workers.
+
+---
+## 4. beforeEach() Hook
+`test.beforeEach()` executes before every individual test case.
+```typescript
+test.beforeEach(async ({ page }) => {
+    // Code to execute before each test
+});
+```
+### Example
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+    await page.goto('https://www.saucedemo.com/');
+    console.log('Before Each Hook Executed');
+});
+
+test('Login Test', async ({ page }) => {
+    await page.locator('#user-name').fill('standard_user');
+});
+
+test('Password Test', async ({ page }) => {
+    await page.locator('#password').fill('secret_sauce');
+});
+
+test('Button Test', async ({ page }) => {
+    await expect(page.locator('#login-button')).toBeVisible();
+});
+```
+
+### Important Points
+
+- Executes before every test.
+- Commonly used for navigation and test initialization.
+- Each test receives its own isolated `page` fixture by default.
+- Useful when multiple tests require the same starting condition.
+
+## 5. afterEach() Hook
+
+`test.afterEach()` executes after every individual test case, whether the test passes or fails.
+
+```typescript
+test.afterEach(async ({ page }) => {
+    // Code to execute after each test
+});
+```
+
+### Example
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+    await page.goto('https://www.saucedemo.com/');
+});
+
+test('Login Test', async ({ page }) => {
+    await page.locator('#user-name').fill('standard_user');
+});
+
+test.afterEach(async ({ page }) => {
+    console.log('Test execution completed');
+});
+```
+
+### Important Points
+
+- Executes after every test.
+- Useful for cleanup operations.
+- Can be used to capture screenshots or logs.
+- Runs after test execution, including when a test fails.
+- Playwright automatically cleans up test-scoped fixtures.
+
+## 6. afterAll() Hook
+
+`test.afterAll()` executes only once after all tests in its scope have completed.
+
+```typescript
+test.afterAll(async () => {
+    // Code to execute after all tests
+});
+```
+
+### Example
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.beforeAll(async () => {
+    console.log('Before All Hook');
+});
+
+test('Test Case 1', async ({ page }) => {
+    console.log('Test Case 1');
+});
+
+test('Test Case 2', async ({ page }) => {
+    console.log('Test Case 2');
+});
+
+test.afterAll(async () => {
+    console.log('After All Hook');
+});
+```
+
+### Output
+
+```
+Before All Hook
+Test Case 1
+Test Case 2
+After All Hook
+```
+
+### Important Points
+
+- Executes only once per worker for its scope.
+- Runs after all tests in its scope.
+- Useful for cleanup of shared resources.
+- Commonly used to close shared connections or remove test data.
+
+
+## 7. Complete Example of All Four Hooks
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.beforeAll(async () => {
+    console.log('1. Before All Hook');
+});
+
+test.beforeEach(async ({ page }) => {
+    console.log('2. Before Each Hook');
+    await page.goto('https://www.saucedemo.com/');
+});
+
+test('Test Case 1', async ({ page }) => {
+    console.log('3. Test Case 1');
+    await expect(page.locator('#login-button')).toBeVisible();
+});
+
+test('Test Case 2', async ({ page }) => {
+    console.log('3. Test Case 2');
+    await expect(page.locator('#user-name')).toBeVisible();
+});
+
+test.afterEach(async () => {
+    console.log('4. After Each Hook');
+});
+
+test.afterAll(async () => {
+    console.log('5. After All Hook');
+});
+```
+
+### Expected Execution Flow
+
+```
+          beforeAll()
+               |
+       -----------------
+       |               |
+   beforeEach()    beforeEach()
+       |               |
+    Test 1          Test 2
+       |               |
+   afterEach()     afterEach()
+       |               |
+       -----------------
+               |
+           afterAll()
+```
+
+## 8. Hooks Inside test.describe()
+
+We can also define hooks inside a `test.describe()` block.
+
+These hooks apply only to the tests inside that particular describe block.
+
+### Example
+
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('Login Module', () => {
+
+    test.beforeAll(async () => {
+        console.log('Login Module Before All');
+    });
+
+    test.beforeEach(async ({ page }) => {
+        await page.goto('https://www.saucedemo.com/');
+        console.log('Login Module Before Each');
+    });
+
+    test('Valid Login', async ({ page }) => {
+        console.log('Valid Login Test');
+    });
+
+    test('Invalid Login', async ({ page }) => {
+        console.log('Invalid Login Test');
+    });
+
+    test.afterEach(async () => {
+        console.log('Login Module After Each');
+    });
+
+    test.afterAll(async () => {
+        console.log('Login Module After All');
+    });
+
+});
+```
+
+### Why use describe-level hooks?
+
+- To organize tests module-wise.
+- To apply setup only to a particular group of tests.
+- To avoid executing unnecessary hooks for unrelated tests.
+
+
+## 9. Difference Between Global Hooks and Describe-Level Hooks
+
+| Global Hooks                        | Describe-Level Hooks                       |
+| ----------------------------------- | ------------------------------------------ |
+| Declared outside `test.describe()`. | Declared inside `test.describe()`.         |
+| Apply to tests in the file.         | Apply to tests inside that describe block. |
+| Useful for common file-level setup. | Useful for module-specific setup.          |
+
+**Important:** A hook declared outside a describe block is not automatically a project-wide hook. It applies to the relevant test file.
+
+---
+
+## 10. Multiple Hooks in Playwright
+
+We can define multiple hooks of the same type.
+
+Example:
+
+```typescript
+import { test } from '@playwright/test';
+
+test.beforeEach(async () => {
+    console.log('Before Each Hook 1');
+});
+
+test.beforeEach(async () => {
+    console.log('Before Each Hook 2');
+});
+
+test('Test Case 1', async () => {
+    console.log('Test Execution');
+});
+
+test.afterEach(async () => {
+    console.log('After Each Hook 1');
+});
+
+test.afterEach(async () => {
+    console.log('After Each Hook 2');
+});
+```
+
+### Execution Order
+
+```
+Before Each Hook 1
+Before Each Hook 2
+Test Execution
+After Each Hook 1
+After Each Hook 2
+```
+Generally:
+
+- Multiple `beforeAll` and `beforeEach` hooks execute in registration order.
+- Multiple `afterEach` and `afterAll` hooks execute in reverse registration order.
+
+## 11. Hooks Execution Order in Nested Describe Blocks
+
+When we use nested `test.describe()` blocks, hooks execute according to their scope.
+
+```typescript
+import { test } from '@playwright/test';
+
+test.beforeEach(async () => {
+    console.log('Outside BeforeEach');
+});
+
+test.describe('Parent Suite', () => {
+
+    test.beforeEach(async () => {
+        console.log('Parent BeforeEach');
+    });
+
+    test.describe('Child Suite', () => {
+
+        test.beforeEach(async () => {
+            console.log('Child BeforeEach');
+        });
+
+        test('Test Case', async () => {
+            console.log('Test Execution');
+        });
+
+        test.afterEach(async () => {
+            console.log('Child AfterEach');
+        });
+
+    });
+
+    test.afterEach(async () => {
+        console.log('Parent AfterEach');
+    });
+
+});
+
+test.afterEach(async () => {
+    console.log('Outside AfterEach');
+});
+```
+
+### Execution Order
+
+```
+Outside BeforeEach
+Parent BeforeEach
+Child BeforeEach
+Test Execution
+Child AfterEach
+Parent AfterEach
+Outside AfterEach
+```
+
+**Remember:**
+
+- Before hooks execute from outer scope to inner scope.
+- After hooks execute from inner scope to outer scope.
+
+---
+
+## 12. Difference Between Hooks and Fixtures
+
+| Hooks                                      | Fixtures                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| Used for setup and teardown operations.    | Used to provide reusable test dependencies.                       |
+| Examples: beforeEach, afterEach.           | Examples: page, browser, context.                                 |
+| Execute at specific test lifecycle stages. | Are set up when requested and torn down according to their scope. |
+| Can perform common initialization.         | Can encapsulate setup, functionality and cleanup.                 |
+
+Example of a fixture:
+
+```typescript
+test('My Test', async ({ page }) => {
+    await page.goto('https://example.com');
+});
+```
+
+Here, `page` is a built-in Playwright fixture.
+
+---
+
+## 13. Important Interview Questions
+
+### Q1. How many main hooks are available in Playwright?
+
+There are four main hooks:
+
+1. beforeAll()
+2. beforeEach()
+3. afterEach()
+4. afterAll()
+
+### Q2. What is the difference between beforeAll and beforeEach?
+
+- beforeAll executes once per worker for its scope.
+- beforeEach executes before every test.
+
+### Q3. What is the difference between afterAll and afterEach?
+
+- afterAll executes once per worker for its scope.
+- afterEach executes after every test.
+
+### Q4. Can we use page fixture inside beforeAll?
+
+No. The built-in `page` fixture is test-scoped and cannot be used directly inside `beforeAll`.
+
+If we need a browser page in `beforeAll`, we can create a browser context and page manually using the worker-scoped `browser` fixture.
+
+Example:
+
+```typescript
+test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    await page.goto('https://example.com');
+
+    // Perform shared setup if required.
+});
+```
+
+Remember to close the context in `afterAll`.
+
+### Q5. Does afterEach execute if a test fails?
+
+Yes. Playwright executes the afterEach hook as part of test teardown, including when a test fails.
+
+### Q6. Can we write hooks inside describe blocks?
+
+Yes. Hooks can be declared inside `test.describe()` blocks to apply them to specific groups of tests.
+
+### Q7. Can we use multiple beforeEach hooks?
+
+Yes. Multiple hooks of the same type are supported.
+
+### Q8. Can we skip a test inside beforeEach?
+
+Yes.
+
+```typescript
+test.beforeEach(async ({ page }) => {
+    test.skip(true, 'Skipping this test');
+});
+```
+
+The test is skipped when this condition is reached.
+
+### Q9. What happens if beforeEach fails?
+
+The test body does not execute normally. Playwright reports the failure and proceeds with teardown.
+
+### Q10. Are hooks executed in parallel?
+
+Hooks for a particular test run as part of that test's lifecycle. Different test workers can execute tests and their hooks in parallel.
+
+---
+
+## 14. Best Practices
+
+1. Use `beforeEach()` for common test initialization.
+2. Use `afterEach()` for test-specific cleanup.
+3. Use `beforeAll()` for expensive shared setup.
+4. Use `afterAll()` for shared resource cleanup.
+5. Avoid placing too much logic inside hooks.
+6. Prefer fixtures when you need reusable setup and teardown with clear dependencies.
+7. Keep tests independent of one another.
+8. Do not depend on a particular test execution order.
+9. Avoid using shared mutable state across parallel tests.
+10. Use `test.describe()` to organize module-specific hooks.
+
+---
+
+## 15. Quick Revision Table
+
+| Hook       | When does it execute?                       | Common Use                 |
+| ---------- | ------------------------------------------- | -------------------------- |
+| beforeAll  | Once per worker for its scope, before tests | Shared setup               |
+| beforeEach | Before every test                           | Navigation, initialization |
+| afterEach  | After every test                            | Cleanup, screenshots, logs |
+| afterAll   | Once per worker for its scope, after tests  | Resource cleanup           |
+
+
+
 
 
 
