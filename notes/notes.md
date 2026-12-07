@@ -3356,7 +3356,214 @@ Hooks for a particular test run as part of that test's lifecycle. Different test
 | afterEach  | After every test                            | Cleanup, screenshots, logs |
 | afterAll   | Once per worker for its scope, after tests  | Resource cleanup           |
 
+## Screenshot
+- Manually
+- Automatically
 
+```typescript
+ /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+//  /* use: {
+//     testIdAttribute: 'data-test',
+//     /* Base URL to use in actions like `await page.goto('')`. */
+//     // baseURL: 'http://localhost:3000',
+//     // actionTimeout:30000,
+//     screenshot: 'only-on-failure',
+//     video: 'retain-on-failure',
+//     /* Base URL to use in actions like await page.goto('/'). */
+//     // baseURL: 'http://localhost:3000',
+
+//     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+//     trace: 'retain-on-failure',
+//   },
+
+import { expect, Locator, test } from "@playwright/test"
+test("demowebshop-screenshot", async ({ page }) => {
+
+    await page.goto("https://demowebshop.tricentis.com/")
+
+    let timestamp = Date.now()
+    await page.screenshot({ path: 'screenshot/demo' + timestamp + '.png', fullPage: true })
+
+    let logo = page.getByAltText("Tricentis Demo Web Shop")
+    await logo.screenshot({ path: 'screenshot/logo' + timestamp + '.png' })
+
+})
+
+test.only("screenshotByconfig", async ({ page }) => {
+    await page.goto("https://www.saucedemo.com/")
+    await page.locator("#user-name").fill("standard_user1")
+    await page.locator("[name='password']").fill("secret_sauce")
+    await page.locator(".submit-button").click()
+    await expect(page).toHaveURL("https://www.saucedemo.com/inventory.html")
+})
+```
+Playwright supports two ways to capture screenshots during test execution:
+1. **Manual Screenshot**
+2. **Automatic Screenshot**
+
+## 1. Manual Screenshot
+A manual screenshot is captured explicitly by calling the `screenshot()` method in the test script.
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('Capture screenshot manually', async ({ page }) => {
+  await page.goto('https://example.com');
+
+  // Capture screenshot
+  await page.screenshot({
+    path: 'screenshots/homepage.png',
+    fullPage: true
+  });
+});
+```
+
+### Screenshot Options
+
+| Option | Description |
+|---|---|
+| `path` | Location where the screenshot is saved |
+| `fullPage` | Captures the entire scrollable page |
+| `type` | Screenshot format: png or jpeg |
+| `quality` | Image quality (JPEG only) |
+| `timeout` | Maximum time allowed for screenshot |
+| `animations` | Controls CSS animations |
+
+### Capture a Specific Element
+
+```typescript
+test('Capture element screenshot', async ({ page }) => {
+  await page.goto('https://example.com');
+
+  const element = page.locator('h1');
+
+  await element.screenshot({
+    path: 'screenshots/heading.png'
+  });
+});
+```
+
+### Capture Screenshot with Timestamp
+
+```typescript
+test('Screenshot with timestamp', async ({ page }) => {
+  await page.goto('https://example.com');
+
+  const timestamp = new Date()
+    .toISOString()
+    .replace(/[:.]/g, '-');
+
+  await page.screenshot({
+    path: `screenshots/homepage-${timestamp}.png`,
+    fullPage: true
+  });
+});
+```
+## 2. Automatic Screenshot
+
+Playwright can automatically capture screenshots when a test fails or at other configured points during test execution.
+This can be configured in `playwright.config.ts`.
+
+### Configure Automatic Screenshots
+
+```typescript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  use: {
+    screenshot: 'only-on-failure'
+  }
+});
+```
+### Screenshot Configuration Options
+
+| Option | Description |
+|---|---|
+| `off` | Disables automatic screenshots |
+| `on` | Captures screenshots for every test |
+| `only-on-failure` | Captures screenshots only when a test fails |
+
+### Complete Configuration Example
+
+```typescript
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+
+  use: {
+    browserName: 'chromium',
+    headless: true,
+    screenshot: 'only-on-failure'
+  },
+
+  reporter: [
+    ['html']
+  ]
+});
+```
+
+When a test fails, Playwright captures a screenshot and attaches it to the test result.
+
+## 3. Manual vs Automatic Screenshot
+
+| Feature | Manual | Automatic |
+|---|---|---|
+| Implementation | `page.screenshot()` | Playwright configuration |
+| Trigger | Explicitly called in test | Based on configuration |
+| On test failure | Only if implemented | Yes, with `only-on-failure` |
+| On every test | Only if called | Yes, with `on` |
+| Custom filename | Yes | Managed by Playwright |
+| Full-page screenshot | Yes | Not directly configurable through this option |
+| Best use | Specific checkpoints | Debugging failed tests |
+
+## 4. Best Practices
+
+1. Use manual screenshots when you need to capture a particular page, element, or test checkpoint.
+2. Use `only-on-failure` for automatic screenshots to help debug failed tests.
+3. Use `fullPage: true` when you need the entire page.
+4. Use meaningful screenshot filenames.
+5. Store screenshots in a dedicated folder.
+6. Use Playwright HTML reports to inspect failure screenshots.
+7. Avoid capturing unnecessary screenshots because they consume storage.
+
+**Conclusion:** Manual screenshots provide control over when and what to capture, while automatic screenshots help identify and debug failures without writing screenshot commands inside every test.
+
+## Vedio
+## Trace viewer
+
+## Report
+- For reports we are configuring Playwright.We dont write any Program
+- html,json and junit reports
+<!-- /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+  reporter: [['html', { open: 'always' }],
+    ['junit', { outputFile: 'report/junitreport.xml' }],
+    ['json', { outputFile: 'report/jsonreport.json' }],
+ ], -->
+### Allure Report
+- install the allure report
+npm install -D allure-playwright
+
+- configure the allure in playwright.config.ts
+reporter: [['html', { open: 'always' }],
+    ['allure-playwright'],
+],
+
+allure result will be in json format
+npm install -g allure-commandline
+
+- to generate:
+allure generate ./allure-results --clean -o allure-report
+
+- open it
+allure open allure-report
+
+- Playwright configuration
+<!-- /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+reporter: [['html', { open: 'always' }],
+  ['allure-playwright'],
+  // ['junit',{outputFile:'report/junitreport.xml'}],
+  // ['json',{outputFile:'report/jsonreport.json'}],
+], -->
 
 
 
