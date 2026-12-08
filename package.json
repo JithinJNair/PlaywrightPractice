@@ -13,6 +13,7 @@
     "allure-playwright": "^3.16.0"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "exceljs": "^4.4.0"
   }
 }
