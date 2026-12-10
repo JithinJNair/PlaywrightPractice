@@ -3528,8 +3528,8 @@ When a test fails, Playwright captures a screenshot and attaches it to the test 
 
 **Conclusion:** Manual screenshots provide control over when and what to capture, while automatic screenshots help identify and debug failures without writing screenshot commands inside every test.
 
-## Vedio
-## Trace viewer
+## Vedio- I ahve tp add note.
+## Trace viewer- Yet to add notes.
 
 ## Report
 - For reports we are configuring Playwright.We dont write any Program
@@ -3565,7 +3565,37 @@ reporter: [['html', { open: 'always' }],
   // ['json',{outputFile:'report/jsonreport.json'}],
 ], -->
 
+## Secrets
 
+### Read username and password from env file
+```typescript
+import { test } from "@playwright/test"
+import hooks3Page from "../pages/hooks3Page"
+import dotenv from "dotenv"
+dotenv.config({override:true})
+
+
+test("swaglabfullend-to-end", async ({ page }) => {
+
+    let swag = new hooks3Page(page)
+
+    // Login
+    await swag.loginmethod(
+        process.env.URL!,
+        process.env.USERNAME!,
+        process.env.PASSWORD!
+    )
+
+   // Verify homepage
+    await swag.verifyHomepage()
+
+})
+
+```
+<!-- In .env file
+URL=https://www.saucedemo.com/
+USERNAME=standard_user
+PASSWORD=secret_sauce -->
 
 
 
